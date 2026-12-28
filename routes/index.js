@@ -8,13 +8,15 @@ const shopControl = require("../controllers/shopController");
 const orderControl = require("../controllers/orderController");
 const courierTrackingControl = require("../controllers/courierTrackingController");
 const seoControl = require("../controllers/seoController");
+const ogImageControl = require("../controllers/ogImageController");
 const authentication = require("../middleware/authentication");
 const { otpVerification, getOtpForm, sendOtp } = require("../middleware/otp");
 const { getCategoryPath, SITE_URL, DEFAULT_OG_IMAGE } = require("../utils/seo");
 
-// SEO: Dynamic XML Sitemap and Robots.txt
+// SEO: Dynamic XML Sitemap, Robots.txt, and smart WhatsApp/OG image compression
 router.get("/sitemap.xml", seoControl.getSitemap);
 router.get("/robots.txt", seoControl.getRobots);
+router.get("/og-image/:slug", ogImageControl.getProductOgImage);
 
 router.get(
   "/",

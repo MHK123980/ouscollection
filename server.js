@@ -84,7 +84,11 @@ app.use(
 app.use(flash());
 
 app.use(function (req, res, next) {
-  if (req.path === "/sitemap.xml" || req.path === "/robots.txt") {
+  if (
+    req.path === "/sitemap.xml" ||
+    req.path === "/robots.txt" ||
+    req.path.startsWith("/og-image/")
+  ) {
     return next();
   }
   res.set(

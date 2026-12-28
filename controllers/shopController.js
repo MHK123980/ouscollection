@@ -408,9 +408,11 @@ module.exports = {
       const seoTitle = buildProductSeoTitle(findProduct);
       const seoDescription = buildProductMetaDescription(findProduct);
       const canonicalUrl = getProductUrl(findProduct);
-      const ogImage = getOgImageUrl(
+      const ogImage = (
         findProduct.productImagePath && findProduct.productImagePath[0]
-      );
+      )
+        ? `${SITE_URL}/og-image/${findProduct.slug || findProduct._id}.jpg`
+        : DEFAULT_OG_IMAGE;
       const jsonLd = buildProductSchema(findProduct);
 
       res.render("master/productDetails", {
