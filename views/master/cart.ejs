@@ -43,7 +43,7 @@
                         <img
                           src="<%= item.productId.productImagePath[0].startsWith('http') ? item.productId.productImagePath[0] : '/files/' + item.productId.productImagePath[0] %>"
                           alt="" width="120" height="150" />
-                        <a href="/product/<%=item.productId.id%>" class="text-dark">
+                        <a href="<%= getProductPath(item.productId) %>" class="text-dark">
                           <%= item.productId.name%>
                         </a>
                       </td>

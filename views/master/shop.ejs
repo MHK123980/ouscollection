@@ -32,7 +32,7 @@
                 <h4>Department</h4>
                 <ul>
                   <% allCategories.forEach((category)=>{ %>
-                    <li><a href="/shop/category/<%= category.categoryName %>/1">
+                    <li><a href="<%= getCategoryPath(category) %>">
                         <%= category.categoryName %>
                       </a></li>
                     <% }) %>
@@ -129,7 +129,7 @@
                   <div class="latest-product__slider owl-carousel">
                     <div class="latest-prdouct__slider__item">
                       <% latestProducts.slice(0,3).forEach((product)=> { %>
-                        <a href="/product/<%= product.id %>" class="latest-product__item">
+                        <a href="<%= getProductPath(product) %>" class="latest-product__item">
                           <div class="latest-product__item__pic">
                             <img
                               src="<%= product.productImagePath[0].startsWith('http') ? product.productImagePath[0] : '/files/' + product.productImagePath[0] %>"
@@ -157,7 +157,7 @@
                     </div>
                     <div class="latest-prdouct__slider__item">
                       <% latestProducts.slice(3,6).forEach((product)=> { %>
-                        <a href="/product/<%= product.id %>" class="latest-product__item">
+                        <a href="<%= getProductPath(product) %>" class="latest-product__item">
                           <div class="latest-product__item__pic">
                             <img
                               src="<%= product.productImagePath[0].startsWith('http') ? product.productImagePath[0] : '/files/' + product.productImagePath[0] %>"
@@ -209,7 +209,7 @@
                         </div>
                         <div class="product__discount__item__text">
                           <!-- <span>Dried Fruit</span> -->
-                          <h5><a href="/product/<%= product.id %>">
+                          <h5><a href="<%= getProductPath(product) %>">
                               <%= product.name %>
                             </a></h5>
                           <div class="product__item__price"> Rs <%= product.offerPrice.toFixed(2)%><span>Rs <%=

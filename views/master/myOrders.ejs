@@ -37,7 +37,7 @@
                             src="<%= product.productId && product.productId.productImagePath && product.productId.productImagePath[0] ? (product.productId.productImagePath[0].startsWith('http') ? product.productId.productImagePath[0] : '/files/' + product.productId.productImagePath[0]) : '/img/ous-logo.png' %>"
                             alt="" width="60" class="img-fluid rounded">
                           <% if (product.productId) { %>
-                            <a href="/product/<%= product.productId.id %>" class="text-muted"><%= product.productId.name %></a>
+                            <a href="<%= getProductPath(product.productId) %>" class="text-muted"><%= product.productId.name %></a>
                           <% } else { %>
                             <span class="text-muted"><%= product.name %></span>
                           <% } %> x <%= product.quantity %> </span>

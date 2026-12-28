@@ -10,7 +10,7 @@
           </div>
           <ul>
             <% allCategories.forEach((category)=>{ %>
-            <li><a href="/shop/category/<%= category.categoryName %>/1"><%= category.categoryName %></a></li>
+            <li><a href="<%= getCategoryPath(category) %>"><%= category.categoryName %></a></li>
             <% }) %>
           </ul>
         </div>

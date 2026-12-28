@@ -33,7 +33,7 @@
                 <h4>Department</h4>
                 <ul>
                   <% allCategories.forEach((category)=>{ %>
-                    <li><a href="/shop/category/<%= category.categoryName %>/1">
+                    <li><a href="<%= getCategoryPath(category) %>">
                         <%= category.categoryName %>
                       </a></li>
                     <% }) %>
@@ -130,7 +130,7 @@
                   <div class="latest-product__slider owl-carousel">
                     <div class="latest-prdouct__slider__item">
                       <% newProducts.forEach((product)=> { %>
-                        <a href="/product/<%= product.id %>" class="latest-product__item">
+                        <a href="<%= getProductPath(product) %>" class="latest-product__item">
                           <div class="latest-product__item__pic">
                             <img
                               src="<%= product.productImagePath[0].startsWith('http') ? product.productImagePath[0] : '/files/' + product.productImagePath[0] %>"

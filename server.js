@@ -19,7 +19,21 @@ const User = require("./models/users");
 const multer = require("multer");
 
 const cors = require("cors");
+const seoUtils = require("./utils/seo");
 const app = express();
+
+// 301 Redirect vercel.app and www domains to canonical https://ouscollection.store
+app.use((req, res, next) => {
+  const rawHost = (req.headers["x-forwarded-host"] || req.headers.host || "")
+    .split(",")[0]
+    .trim()
+    .toLowerCase()
+    .replace(/:\d+$/, "");
+  if (rawHost === "ouscollection.vercel.app" || rawHost === "www.ouscollection.store") {
+    return res.redirect(301, `${seoUtils.SITE_URL}${req.originalUrl}`);
+  }
+  next();
+});
 
 // Explicitly set views root for Vercel
 app.set("views", path.join(__dirname, "views"));
@@ -70,6 +84,9 @@ app.use(
 app.use(flash());
 
 app.use(function (req, res, next) {
+  if (req.path === "/sitemap.xml" || req.path === "/robots.txt") {
+    return next();
+  }
   res.set(
     "Cache-Control",
     "no-cache, private, no-store, must-revalidate, max-stale=0, post-check=0, pre-check=0"
@@ -107,6 +124,11 @@ app.use(function (req, res, next) {
     res.locals.user = true;
     res.locals.userName = req.user.name;
   }
+  res.locals.seo = seoUtils.buildDefaultSeo(req);
+  res.locals.SITE_URL = seoUtils.SITE_URL;
+  res.locals.getProductPath = seoUtils.getProductPath;
+  res.locals.getCategoryPath = seoUtils.getCategoryPath;
+  res.locals.getCategorySlug = seoUtils.getCategorySlug;
   next();
 });
 

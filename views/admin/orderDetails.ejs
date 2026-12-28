@@ -45,7 +45,7 @@
                         <div class="flex-lg-grow-1 ms-3">
                           <h6 class="small mb-0">
                             <% if (product.productId) { %>
-                              <a href="/product/<%= product.productId.id %>" class="text-reset"><%= product.name %></a>
+                              <a href="<%= getProductPath(product.productId) %>" class="text-reset"><%= product.name %></a>
                             <% } else { %>
                               <span class="text-reset"><%= product.name %></span> <span class="badge bg-secondary" style="font-size: 0.65rem;">Custom</span>
                             <% } %>

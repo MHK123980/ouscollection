@@ -1,5 +1,29 @@
 {
     "version": 2,
+    "redirects": [
+        {
+            "source": "/:path*",
+            "has": [
+                {
+                    "type": "host",
+                    "value": "ouscollection.vercel.app"
+                }
+            ],
+            "destination": "https://ouscollection.store/:path*",
+            "statusCode": 301
+        },
+        {
+            "source": "/:path*",
+            "has": [
+                {
+                    "type": "host",
+                    "value": "www.ouscollection.store"
+                }
+            ],
+            "destination": "https://ouscollection.store/:path*",
+            "statusCode": 301
+        }
+    ],
     "rewrites": [
         {
             "source": "/(.*)",

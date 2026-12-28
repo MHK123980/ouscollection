@@ -15,7 +15,7 @@
               <a href="/">Home</a>
               <a href="/shop/1">shop</a>
               <% if(findProduct.category && findProduct.category.categoryName) { %>
-                <a href="/shop/category/<%= findProduct.category.categoryName %>/1">
+                <a href="<%= getCategoryPath(findProduct.category) %>">
                   <%= findProduct.category.categoryName %>
                 </a>
                 <% } %>
@@ -39,7 +39,7 @@
             <div class="product__details__pic__item position-relative">
               <img id="mainProductImage" class="product__details__pic__item--large"
                 src="<%= findProduct.productImagePath[0].startsWith('http') ? findProduct.productImagePath[0] : '/files/' + findProduct.productImagePath[0] %>"
-                alt="">
+                alt="<%= findProduct.name %>">
               <% if(findProduct.discount && findProduct.price > 0 && findProduct.offerPrice < findProduct.price) { 
                    let discountPercent = Math.round(((findProduct.price - findProduct.offerPrice) / findProduct.price) * 100);
               %>

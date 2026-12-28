@@ -6,6 +6,23 @@ const Wishlist = require("../models/wishlist");
 const Order = require("../models/order");
 const Banner = require("../models/banner");
 const { sendPasswordResetLink } = require("../middleware/otp");
+const {
+  SITE_URL,
+  DEFAULT_TITLE,
+  DEFAULT_DESCRIPTION,
+  DEFAULT_OG_IMAGE,
+  getCategorySlug,
+  getCategoryPath,
+  getCategoryUrl,
+  getProductUrl,
+  getAbsoluteImageUrl,
+  ensureUniqueProductSlug,
+  buildProductSeoTitle,
+  buildProductMetaDescription,
+  buildCategorySeo,
+  buildProductSchema,
+  isObjectId,
+} = require("../utils/seo");
 
 module.exports = {
   getHome: async (req, res) => {
@@ -89,6 +106,17 @@ module.exports = {
         secondaryBanner: secondaryBanner,
         allProducts: allProducts,
         setProducts: setProducts,
+        seo: {
+          title: DEFAULT_TITLE,
+          description: DEFAULT_DESCRIPTION,
+          canonical: `${SITE_URL}/`,
+          ogTitle: DEFAULT_TITLE,
+          ogDescription: DEFAULT_DESCRIPTION,
+          ogImage: DEFAULT_OG_IMAGE,
+          ogType: "website",
+          robots: "index, follow",
+          jsonLd: null,
+        },
       });
     } catch (err) {
       console.log(err);
@@ -161,6 +189,8 @@ module.exports = {
           latestProductsPromise,
           countPromise,
         ]);
+      const pageNum = parseInt(page, 10) || 1;
+      const pageSuffix = pageNum > 1 ? ` - Page ${pageNum}` : "";
       res.render("master/shop", {
         allCategories: allCategories,
         allProducts: allProducts,
@@ -169,10 +199,21 @@ module.exports = {
         minPrice: minPrice,
         maxPrice: maxPrice,
         sortOrder: sortOrder,
-        current: page,
+        current: pageNum,
         limit: Math.ceil(count / limit),
         count: count,
-        pageTitle: "Shop"
+        pageTitle: "Shop",
+        seo: {
+          title: `Shop Women's & Men's Clothing${pageSuffix} | OUS Collection`,
+          description: "Browse all women's and men's clothing at OUS Collection. Shop Zellbury, Saya, Khaadi, Bonanza Satrangi, Edenrobe and more across Pakistan.",
+          canonical: `${SITE_URL}/shop/${pageNum}`,
+          ogTitle: `Shop Clothing in Pakistan${pageSuffix} | OUS Collection`,
+          ogDescription: "Browse authentic Pakistani clothing brands at OUS Collection with nationwide delivery.",
+          ogImage: DEFAULT_OG_IMAGE,
+          ogType: "website",
+          robots: "index, follow",
+          jsonLd: null,
+        },
       });
     } catch (err) {
       console.log(err);
@@ -183,7 +224,22 @@ module.exports = {
   getShopByCategory: async (req, res) => {
     try {
       const limit = 9;
-      const page = req.params.page || 1;
+      const rawParam = decodeURIComponent(req.params.category || "");
+      const hasExplicitPage = typeof req.params.page === "string" && /^\d+$/.test(req.params.page);
+      const page = hasExplicitPage ? Math.max(1, parseInt(req.params.page, 10)) : 1;
+      const cleanSlug = getCategorySlug(rawParam);
+
+      // 301 redirect if slug is dirty (uppercase, spaces, zellburry spelling) or explicit /1 on page 1
+      const qsIndex = req.originalUrl.indexOf("?");
+      const qs = qsIndex !== -1 ? req.originalUrl.slice(qsIndex) : "";
+      const expectedPath = getCategoryPath(cleanSlug, page);
+      if (
+        rawParam !== cleanSlug ||
+        (page === 1 && req.path.endsWith("/1"))
+      ) {
+        return res.redirect(301, `${expectedPath}${qs}`);
+      }
+
       const minPrice = req.query.minPrice || 100;
       const maxPrice = req.query.maxPrice || 5000;
       const sortOrder = req.query.sort || "latest";
@@ -197,21 +253,34 @@ module.exports = {
         sort = { createdAt: -1 };
       }
       const allCategories = await Category.find();
-      const paramsId = _.upperFirst(req.params.category);
-      let findCategory = await Category.find({ categoryName: paramsId });
 
-      // If no exact category match, check if it's a division name (Men->Mens, Women->Womens)
+      // Match by clean slug, normalized categoryName, or division (mens/womens)
+      let findCategory = await Category.find({ slug: cleanSlug });
+      let displayCategory = "";
       let categoryIds = [];
-      if (!findCategory || findCategory.length === 0) {
-        const divisionMap = { 'Men': 'Mens', 'Women': 'Womens' };
-        const divisionName = divisionMap[paramsId] || paramsId;
+
+      if (findCategory && findCategory.length > 0) {
+        categoryIds = [findCategory[0]._id];
+        displayCategory = findCategory[0].categoryName;
+      } else if (cleanSlug === "mens" || cleanSlug === "womens") {
+        const divisionName = cleanSlug === "mens" ? "Mens" : "Womens";
         findCategory = await Category.find({ division: divisionName });
         if (!findCategory || findCategory.length === 0) {
-          return res.render("errorPage/error", { layout: false });
+          return res.status(404).render("errorPage/error", { layout: false });
         }
-        categoryIds = findCategory.map(c => c._id);
+        categoryIds = findCategory.map((c) => c._id);
+        displayCategory = divisionName;
       } else {
-        categoryIds = [findCategory[0]._id];
+        // Fallback match against categoryName ignoring spaces/hyphens/case
+        const matched = allCategories.find(
+          (c) => getCategorySlug(c) === cleanSlug
+        );
+        if (!matched) {
+          return res.status(404).render("errorPage/error", { layout: false });
+        }
+        findCategory = [matched];
+        categoryIds = [matched._id];
+        displayCategory = matched.categoryName;
       }
 
       const latestProducts = await Product.find({
@@ -228,13 +297,15 @@ module.exports = {
         .limit(limit)
         .exec();
 
-      //getting count of products for pagination
-
+      // getting count of products for pagination
       const count = await Product.find({ category: { $in: categoryIds } })
         .where("price")
         .equals(priceRange)
         .sort(sort)
         .countDocuments();
+
+      const catSeo = buildCategorySeo(displayCategory, page, count);
+      const canonicalUrl = getCategoryUrl(cleanSlug, page);
 
       res.render("master/category", {
         allCategories: allCategories,
@@ -244,52 +315,124 @@ module.exports = {
         minPrice: minPrice,
         maxPrice: maxPrice,
         sortOrder: sortOrder,
-        category: paramsId,
+        category: displayCategory,
+        categorySlug: cleanSlug,
         current: page,
         limit: Math.ceil(count / limit),
         count: count,
+        seo: {
+          title: catSeo.title,
+          description: catSeo.description,
+          canonical: canonicalUrl,
+          ogTitle: catSeo.title,
+          ogDescription: catSeo.description,
+          ogImage: DEFAULT_OG_IMAGE,
+          ogType: "website",
+          robots: "index, follow",
+          jsonLd: null,
+        },
       });
     } catch (err) {
       console.log(err);
-      res.render("errorPage/error", { layout: false });
+      res.status(500).render("errorPage/error", { layout: false });
     }
   },
 
   getProductById: async (req, res) => {
     try {
-      const productId = req.params.id;
-      const allCategories = await Category.find();
-      const relatedProducts = await Product.find().limit(4).exec();
-      const isPurchased = await Order.exists({
-        products: { $elemMatch: { productId: new Object(productId) } },
-      })
-        .where("userId")
-        .equals(req.user?.id);
+      const slugOrId = String(req.params.id || "").trim();
+      if (!slugOrId) {
+        return res.status(404).render("errorPage/error", { layout: false });
+      }
 
-      const isInMyList = await Wishlist.exists()
-        .where("userId")
-        .equals(req.user?.id)
-        .where("myList.productId")
-        .equals(productId);
+      // 1. Old ID-based URL -> 301 redirect to clean slug URL
+      if (isObjectId(slugOrId)) {
+        const byId = await Product.findById(slugOrId).populate("category").exec();
+        if (!byId) {
+          return res.status(404).render("errorPage/error", { layout: false });
+        }
+        let slug = byId.slug;
+        if (!slug) {
+          slug = await ensureUniqueProductSlug(Product, byId, byId._id);
+          await Product.updateOne({ _id: byId._id }, { $set: { slug } }).catch(() => {});
+        }
+        const qsIndex = req.originalUrl.indexOf("?");
+        const qs = qsIndex !== -1 ? req.originalUrl.slice(qsIndex) : "";
+        return res.redirect(301, `/product/${slug}${qs}`);
+      }
 
-      const findProduct = await Product.findById(productId)
+      // 2. Clean slug lookup
+      let findProduct = await Product.findOne({ slug: slugOrId })
         .populate("category")
         .exec();
 
-      if (findProduct) {
-        res.render("master/productDetails", {
-          findProduct: findProduct,
-          allCategories: allCategories,
-          relatedProducts: relatedProducts,
-          isInMyList: isInMyList,
-          isPurchased,
-        });
-      } else {
-        res.render("errorPage/error", { layout: false });
+      // Case-insensitive slug fallback -> 301 redirect to canonical lowercase slug
+      if (!findProduct) {
+        const ciMatch = await Product.findOne({
+          slug: { $regex: new RegExp(`^${slugOrId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i") },
+        })
+          .populate("category")
+          .exec();
+        if (ciMatch && ciMatch.slug) {
+          return res.redirect(301, `/product/${ciMatch.slug}`);
+        }
+        return res.status(404).render("errorPage/error", { layout: false });
       }
+
+      const [allCategories, relatedProducts, isPurchased, isInMyList] =
+        await Promise.all([
+          Category.find(),
+          Product.find({
+            _id: { $ne: findProduct._id },
+            ...(findProduct.category ? { category: findProduct.category._id } : {}),
+          })
+            .sort({ createdAt: -1 })
+            .limit(4)
+            .exec(),
+          req.user?.id
+            ? Order.exists({
+                userId: req.user.id,
+                products: { $elemMatch: { productId: findProduct._id } },
+              })
+            : Promise.resolve(false),
+          req.user?.id
+            ? Wishlist.exists()
+                .where("userId")
+                .equals(req.user.id)
+                .where("myList.productId")
+                .equals(findProduct._id)
+            : Promise.resolve(false),
+        ]);
+
+      const seoTitle = buildProductSeoTitle(findProduct);
+      const seoDescription = buildProductMetaDescription(findProduct);
+      const canonicalUrl = getProductUrl(findProduct);
+      const ogImage = getAbsoluteImageUrl(
+        findProduct.productImagePath && findProduct.productImagePath[0]
+      );
+      const jsonLd = buildProductSchema(findProduct);
+
+      res.render("master/productDetails", {
+        findProduct: findProduct,
+        allCategories: allCategories,
+        relatedProducts: relatedProducts,
+        isInMyList: isInMyList,
+        isPurchased,
+        seo: {
+          title: seoTitle,
+          description: seoDescription,
+          canonical: canonicalUrl,
+          ogTitle: seoTitle,
+          ogDescription: seoDescription,
+          ogImage: ogImage,
+          ogType: "product",
+          robots: "index, follow",
+          jsonLd: jsonLd,
+        },
+      });
     } catch (err) {
       console.log(err);
-      res.render("errorPage/error", { layout: false });
+      res.status(500).render("errorPage/error", { layout: false });
     }
   },
 
@@ -341,6 +484,7 @@ module.exports = {
         .sort(sort)
         .countDocuments();
 
+      const pageNum = parseInt(page, 10) || 1;
       res.render("master/search", {
         allCategories: allCategories,
         newProducts: newProducts,
@@ -350,8 +494,21 @@ module.exports = {
         minPrice: minPrice,
         maxPrice: maxPrice,
         count: count,
-        current: page,
+        current: pageNum,
         limit: Math.ceil(count / limit),
+        seo: {
+          title: keyword ? `Search: ${keyword} | OUS Collection` : "Search Products | OUS Collection",
+          description: keyword
+            ? `Search results for "${keyword}" at OUS Collection Pakistan.`
+            : "Search women's and men's clothing at OUS Collection Pakistan.",
+          canonical: `${SITE_URL}/search/${pageNum}`,
+          ogTitle: keyword ? `Search: ${keyword} | OUS Collection` : "Search Products | OUS Collection",
+          ogDescription: DEFAULT_DESCRIPTION,
+          ogImage: DEFAULT_OG_IMAGE,
+          ogType: "website",
+          robots: "noindex, follow",
+          jsonLd: null,
+        },
       });
     } catch (err) {
       console.log(err);
@@ -476,15 +633,28 @@ module.exports = {
           allCategoriesPromise, allProductsPromise, offerProductsPromise,
           latestProductsPromise, countPromise,
         ]);
+      const pageNum = parseInt(page, 10) || 1;
+      const pageSuffix = pageNum > 1 ? ` - Page ${pageNum}` : "";
       res.render("master/shop", {
         allCategories: allCategories,
         allProducts: allProducts,
         offerProducts: offerProducts,
         latestProducts: latestProducts,
         minPrice: minPrice, maxPrice: maxPrice,
-        sortOrder: sortOrder, current: page,
+        sortOrder: sortOrder, current: pageNum,
         limit: Math.ceil(count / limit), count: count,
-        pageTitle: "Featured Products"
+        pageTitle: "Featured Products",
+        seo: {
+          title: `Featured Products${pageSuffix} | OUS Collection`,
+          description: "Shop featured women's and men's clothing at OUS Collection. Authentic Pakistani brands including Zellbury, Saya, Khaadi, and Edenrobe.",
+          canonical: `${SITE_URL}/shop/featured/${pageNum}`,
+          ogTitle: `Featured Products${pageSuffix} | OUS Collection`,
+          ogDescription: "Discover our featured clothing picks with online ordering across Pakistan.",
+          ogImage: DEFAULT_OG_IMAGE,
+          ogType: "website",
+          robots: "index, follow",
+          jsonLd: null,
+        },
       });
     } catch (err) {
       console.log(err);
@@ -527,15 +697,28 @@ module.exports = {
           allCategoriesPromise, allProductsPromise, offerProductsPromise,
           latestProductsPromise, countPromise,
         ]);
+      const pageNum = parseInt(page, 10) || 1;
+      const pageSuffix = pageNum > 1 ? ` - Page ${pageNum}` : "";
       res.render("master/shop", {
         allCategories: allCategories,
         allProducts: allProducts,
         offerProducts: offerProducts,
         latestProducts: latestProducts,
         minPrice: minPrice, maxPrice: maxPrice,
-        sortOrder: sortOrder, current: page,
+        sortOrder: sortOrder, current: pageNum,
         limit: Math.ceil(count / limit), count: count,
-        pageTitle: "Set Products"
+        pageTitle: "Set Products",
+        seo: {
+          title: `Wholesale Sets & Clothing Bundles${pageSuffix} | OUS Collection`,
+          description: "Shop wholesale clothing sets and multi-piece bundles at OUS Collection. Order authentic Pakistani suits online across Pakistan.",
+          canonical: `${SITE_URL}/shop/sets/${pageNum}`,
+          ogTitle: `Wholesale Sets & Bundles${pageSuffix} | OUS Collection`,
+          ogDescription: "Order wholesale clothing sets online at OUS Collection with nationwide delivery in Pakistan.",
+          ogImage: DEFAULT_OG_IMAGE,
+          ogType: "website",
+          robots: "index, follow",
+          jsonLd: null,
+        },
       });
     } catch (err) {
       console.log(err);

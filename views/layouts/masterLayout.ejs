@@ -1,11 +1,43 @@
 ﻿<!DOCTYPE html>
-<html lang="zxx">
+<html lang="en">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="X-UA-Compatible" content="ie=edge">
-  <title>OUS Collection | Shopping</title>
+  <%
+    const _seo = (typeof seo !== 'undefined' && seo) ? seo : {};
+    const _title = _seo.title || "OUS Collection | Women's & Men's Clothing in Pakistan";
+    const _desc = _seo.description || "Shop Zellbury, Saya and more at OUS Collection. Women's and men's clothing with online order across Pakistan.";
+    const _canonical = _seo.canonical || "https://ouscollection.store/";
+    const _ogTitle = _seo.ogTitle || _title;
+    const _ogDesc = _seo.ogDescription || _desc;
+    const _ogImage = _seo.ogImage || "https://ouscollection.store/img/og-default.jpg";
+    const _ogType = _seo.ogType || "website";
+    const _robots = _seo.robots || "index, follow";
+  %>
+  <title><%= _title %></title>
+  <meta name="description" content="<%= _desc %>">
+  <meta name="robots" content="<%= _robots %>">
+  <link rel="canonical" href="<%= _canonical %>">
+
+  <!-- Open Graph / WhatsApp Preview Tags -->
+  <meta property="og:site_name" content="OUS Collection">
+  <meta property="og:title" content="<%= _ogTitle %>">
+  <meta property="og:description" content="<%= _ogDesc %>">
+  <meta property="og:image" content="<%= _ogImage %>">
+  <meta property="og:url" content="<%= _canonical %>">
+  <meta property="og:type" content="<%= _ogType %>">
+
+  <!-- Twitter Card Tags -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="<%= _ogTitle %>">
+  <meta name="twitter:description" content="<%= _ogDesc %>">
+  <meta name="twitter:image" content="<%= _ogImage %>">
+
+  <% if (_seo.jsonLd) { %>
+  <script type="application/ld+json"><%- _seo.jsonLd %></script>
+  <% } %>
 
   <!-- Google Font - preconnect for faster loading -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -144,8 +176,8 @@
       <ul class="nav">
         <li><a href="/">Home</a></li>
         <li><a href="/shop/1">Shop</a></li>
-        <li><a href="/shop/category/mens/1">Mens</a></li>
-        <li><a href="/shop/category/womens/1">Womens</a></li>
+        <li><a href="/shop/mens">Mens</a></li>
+        <li><a href="/shop/womens">Womens</a></li>
         <li><a href="/shop/sets/1">Set Products</a></li>
         <li><a href="/track-order"><i class="fa-solid fa-truck-fast me-1" style="color: #e68a00;"></i> Track Order</a></li>
         <li><a href="#">More</a>
@@ -232,8 +264,8 @@
             <ul class="nav">
               <li><a class="nav-item" href="/">Home</a></li>
               <li><a class="nav-item" href="/shop/1">Shop</a></li>
-              <li><a class="nav-item" href="/shop/category/mens/1">Mens</a></li>
-              <li><a class="nav-item" href="/shop/category/womens/1">Womens</a></li>
+              <li><a class="nav-item" href="/shop/mens">Mens</a></li>
+              <li><a class="nav-item" href="/shop/womens">Womens</a></li>
               <li><a class="nav-item" href="/track-order"><i class="fa-solid fa-truck-fast me-1" style="color: #e68a00;"></i> Track Order</a></li>
               <li><a class="nav-item" href="/contact">Contact</a></li>
             </ul>
@@ -299,13 +331,13 @@
               <li><a href="#">Secure Shopping</a></li>
               <li><a href="#">Delivery information</a></li>
               <li><a href="#">Privacy Policy</a></li>
-              <li><a href="#">Our Sitemap</a></li>
+              <li><a href="/sitemap.xml">Our Sitemap</a></li>
             </ul>
             <ul>
               <li><a href="#">Who We Are</a></li>
               <li><a href="#">Our Services</a></li>
               <li><a href="#">Projects</a></li>
-              <li><a href="#">Contact</a></li>
+              <li><a href="/contact">Contact</a></li>
               <li><a href="#">Innovation</a></li>
               <li><a href="#">Testimonials</a></li>
             </ul>

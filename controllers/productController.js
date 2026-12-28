@@ -2,6 +2,7 @@ const Product = require("../models/product")
 const Cart = require("../models/cart")
 const Wishlist = require("../models/wishlist")
 const { uploadToImgBB } = require("../services/imageService")
+const { ensureUniqueProductSlug } = require("../utils/seo")
 
 // Helper function to upload images in batches
 async function uploadImagesInBatches(files, batchSize = 5) {
@@ -71,8 +72,14 @@ module.exports = {
                 deliveryChargeTiers.sort((a, b) => a.quantity - b.quantity);
             }
 
+            const slug = await ensureUniqueProductSlug(Product, {
+                name: req.body.name,
+                brand: req.body.brand
+            });
+
             const product = new Product({
                 name: req.body.name,
+                slug: slug,
                 brand: req.body.brand,
                 category: req.body.category || null,
                 quantity: req.body.quantity,
@@ -158,8 +165,18 @@ module.exports = {
                 deliveryChargeTiers.sort((a, b) => a.quantity - b.quantity);
             }
 
+            // Keep existing slug stable if name/brand unchanged; otherwise generate unique slug
+            let slug = product.slug;
+            if (!slug || product.name !== req.body.name || (product.brand || "") !== (req.body.brand || "")) {
+                slug = await ensureUniqueProductSlug(Product, {
+                    name: req.body.name,
+                    brand: req.body.brand
+                }, product._id);
+            }
+
             await Product.findByIdAndUpdate(req.params.id, {
                 name: req.body.name,
+                slug: slug,
                 brand: req.body.brand,
                 category: req.body.category || null,
                 quantity: req.body.quantity,

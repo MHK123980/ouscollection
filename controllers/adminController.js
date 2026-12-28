@@ -4,6 +4,7 @@ const Category = require("../models/category");
 const Product = require("../models/product");
 const Order = require("../models/order");
 const Coupon = require("../models/coupon");
+const { ensureUniqueCategorySlug, normalizeSpelling } = require("../utils/seo");
 
 const calculateDeliveryCharge = (prod, quantity) => {
     if (prod.isFreeDelivery) return 0;
@@ -328,7 +329,7 @@ module.exports = {
 
   addCategory: async (req, res) => {
     try {
-      const normalizedName = _.startCase(_.toLower((req.body.categoryName || '').trim()));
+      const normalizedName = normalizeSpelling(_.startCase(_.toLower((req.body.categoryName || '').trim())));
       const division = (req.body.division || '').trim();
 
       // Check if a category with same name and division already exists
@@ -338,9 +339,15 @@ module.exports = {
         return res.redirect("/admin/categories");
       }
 
+      const slug = await ensureUniqueCategorySlug(Category, {
+        categoryName: normalizedName,
+        division: division
+      });
+
       // Create and save
       const category = new Category({
         categoryName: normalizedName,
+        slug: slug,
         division: division,
       });
       await category.save();
@@ -361,7 +368,7 @@ module.exports = {
 
   editCategory: async (req, res) => {
     try {
-      const normalizedName = _.startCase(_.toLower((req.body.categoryName || '').trim()));
+      const normalizedName = normalizeSpelling(_.startCase(_.toLower((req.body.categoryName || '').trim())));
       const division = (req.body.division || '').trim();
 
       // Check if another category with same name and division exists
@@ -371,8 +378,14 @@ module.exports = {
         return res.redirect("/admin/categories");
       }
 
+      const slug = await ensureUniqueCategorySlug(Category, {
+        categoryName: normalizedName,
+        division: division
+      }, req.params.id);
+
       await Category.findByIdAndUpdate(req.params.id, {
         categoryName: normalizedName,
+        slug: slug,
         division: division
       });
       const pusher = req.app.get('pusher');

@@ -178,13 +178,25 @@ module.exports = {
   getTrackOrderPage: async (req, res) => {
     try {
       const Category = require("../models/category");
+      const { SITE_URL, DEFAULT_OG_IMAGE } = require("../utils/seo");
       const allCategories = await Category.find();
       const initialId = (req.query.id || "").trim();
 
       res.render("master/trackOrder", {
         allCategories,
         initialId,
-        layout: "layouts/masterLayout"
+        layout: "layouts/masterLayout",
+        seo: {
+          title: "Track Your Order | OUS Collection",
+          description: "Track your OUS Collection order live using your Order ID. Get real-time order confirmation and courier tracking updates across Pakistan.",
+          canonical: `${SITE_URL}/track-order`,
+          ogTitle: "Track Your Order | OUS Collection",
+          ogDescription: "Enter your Order ID to track your OUS Collection parcel and courier status live.",
+          ogImage: DEFAULT_OG_IMAGE,
+          ogType: "website",
+          robots: "index, follow",
+          jsonLd: null,
+        },
       });
     } catch (err) {
       console.error("getTrackOrderPage error:", err);
