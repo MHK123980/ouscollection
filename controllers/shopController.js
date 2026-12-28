@@ -16,6 +16,7 @@ const {
   getCategoryUrl,
   getProductUrl,
   getAbsoluteImageUrl,
+  getOgImageUrl,
   ensureUniqueProductSlug,
   buildProductSeoTitle,
   buildProductMetaDescription,
@@ -407,7 +408,7 @@ module.exports = {
       const seoTitle = buildProductSeoTitle(findProduct);
       const seoDescription = buildProductMetaDescription(findProduct);
       const canonicalUrl = getProductUrl(findProduct);
-      const ogImage = getAbsoluteImageUrl(
+      const ogImage = getOgImageUrl(
         findProduct.productImagePath && findProduct.productImagePath[0]
       );
       const jsonLd = buildProductSchema(findProduct);

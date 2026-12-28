@@ -145,6 +145,18 @@ function getAbsoluteImageUrl(imgPath) {
   return `${SITE_URL}/files/${trimmed}`;
 }
 
+function getOgImageUrl(imgPath) {
+  const absUrl = getAbsoluteImageUrl(imgPath);
+  if (!absUrl || absUrl === DEFAULT_OG_IMAGE) {
+    return DEFAULT_OG_IMAGE;
+  }
+  // Compress & resize ONLY for WhatsApp / Open Graph previews (website keeps original ImgBB image)
+  if (absUrl.startsWith("https://") && !absUrl.startsWith(`${SITE_URL}/img/`)) {
+    return `https://wsrv.nl/?url=${encodeURIComponent(absUrl)}&w=1200&h=630&fit=contain&cbg=white&output=jpg&q=75`;
+  }
+  return absUrl;
+}
+
 function cleanText(text) {
   return String(text || "")
     .replace(/<[^>]*>/g, " ")
@@ -355,6 +367,7 @@ module.exports = {
   ensureUniqueProductSlug,
   ensureUniqueCategorySlug,
   getAbsoluteImageUrl,
+  getOgImageUrl,
   buildProductSeoTitle,
   buildProductMetaDescription,
   buildCategorySeo,
