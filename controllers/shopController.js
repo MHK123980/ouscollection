@@ -116,7 +116,13 @@ module.exports = {
           ogImage: DEFAULT_OG_IMAGE,
           ogType: "website",
           robots: "index, follow",
-          jsonLd: null,
+          jsonLd: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            name: "OUS Collection",
+            url: SITE_URL,
+            logo: `${SITE_URL}/img/icon-192.png`,
+          }),
         },
       });
     } catch (err) {
@@ -146,11 +152,11 @@ module.exports = {
     try {
       const limit = 9;
       const page = req.params.page || 1;
-      const minPrice = req.query.minPrice || 100;
-      const maxPrice = req.query.maxPrice || 5000;
+      const minPrice = req.query.minPrice !== undefined && req.query.minPrice !== "" ? Number(req.query.minPrice) : 0;
+      const maxPrice = req.query.maxPrice !== undefined && req.query.maxPrice !== "" ? Number(req.query.maxPrice) : 100000;
       const sortOrder = req.query.sort || "latest";
       let sort;
-      const priceRange = { $gt: minPrice, $lt: maxPrice };
+      const priceRange = { $gte: minPrice, $lte: maxPrice };
       if (sortOrder == "asc") {
         sort = { price: 1 };
       } else if (sortOrder == "dsc") {
@@ -213,7 +219,13 @@ module.exports = {
           ogImage: DEFAULT_OG_IMAGE,
           ogType: "website",
           robots: "index, follow",
-          jsonLd: null,
+          jsonLd: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            name: "OUS Collection",
+            url: SITE_URL,
+            logo: `${SITE_URL}/img/icon-192.png`,
+          }),
         },
       });
     } catch (err) {
@@ -241,11 +253,11 @@ module.exports = {
         return res.redirect(301, `${expectedPath}${qs}`);
       }
 
-      const minPrice = req.query.minPrice || 100;
-      const maxPrice = req.query.maxPrice || 5000;
+      const minPrice = req.query.minPrice !== undefined && req.query.minPrice !== "" ? Number(req.query.minPrice) : 0;
+      const maxPrice = req.query.maxPrice !== undefined && req.query.maxPrice !== "" ? Number(req.query.maxPrice) : 100000;
       const sortOrder = req.query.sort || "latest";
       let sort;
-      const priceRange = { $gt: minPrice, $lt: maxPrice };
+      const priceRange = { $gte: minPrice, $lte: maxPrice };
       if (sortOrder == "asc") {
         sort = { price: 1 };
       } else if (sortOrder == "dsc") {
@@ -444,11 +456,11 @@ module.exports = {
       const limit = 9;
       const page = req.params.page || 1;
       const keyword = req.query.name || "";
-      const minPrice = req.query.minPrice || 100;
-      const maxPrice = req.query.maxPrice || 5000;
+      const minPrice = req.query.minPrice !== undefined && req.query.minPrice !== "" ? Number(req.query.minPrice) : 0;
+      const maxPrice = req.query.maxPrice !== undefined && req.query.maxPrice !== "" ? Number(req.query.maxPrice) : 100000;
       const sortOrder = req.query.sort || "latest";
       let sort;
-      const priceRange = { $gt: minPrice, $lt: maxPrice };
+      const priceRange = { $gte: minPrice, $lte: maxPrice };
       const newProducts = await Product.find().limit(3);
       if (sortOrder == "asc") {
         sort = { price: 1 };
@@ -605,11 +617,11 @@ module.exports = {
     try {
       const limit = 9;
       const page = req.params.page || 1;
-      const minPrice = req.query.minPrice || 100;
-      const maxPrice = req.query.maxPrice || 5000;
+      const minPrice = req.query.minPrice !== undefined && req.query.minPrice !== "" ? Number(req.query.minPrice) : 0;
+      const maxPrice = req.query.maxPrice !== undefined && req.query.maxPrice !== "" ? Number(req.query.maxPrice) : 100000;
       const sortOrder = req.query.sort || "latest";
       let sort;
-      const priceRange = { $gt: minPrice, $lt: maxPrice };
+      const priceRange = { $gte: minPrice, $lte: maxPrice };
       if (sortOrder == "asc") { sort = { price: 1 }; } 
       else if (sortOrder == "dsc") { sort = { price: -1 }; } 
       else { sort = { createdAt: -1 }; }
@@ -656,7 +668,13 @@ module.exports = {
           ogImage: DEFAULT_OG_IMAGE,
           ogType: "website",
           robots: "index, follow",
-          jsonLd: null,
+          jsonLd: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            name: "OUS Collection",
+            url: SITE_URL,
+            logo: `${SITE_URL}/img/icon-192.png`,
+          }),
         },
       });
     } catch (err) {
@@ -669,11 +687,11 @@ module.exports = {
     try {
       const limit = 9;
       const page = req.params.page || 1;
-      const minPrice = req.query.minPrice || 100;
-      const maxPrice = req.query.maxPrice || 5000;
+      const minPrice = req.query.minPrice !== undefined && req.query.minPrice !== "" ? Number(req.query.minPrice) : 0;
+      const maxPrice = req.query.maxPrice !== undefined && req.query.maxPrice !== "" ? Number(req.query.maxPrice) : 100000;
       const sortOrder = req.query.sort || "latest";
       let sort;
-      const priceRange = { $gt: minPrice, $lt: maxPrice };
+      const priceRange = { $gte: minPrice, $lte: maxPrice };
       if (sortOrder == "asc") { sort = { price: 1 }; } 
       else if (sortOrder == "dsc") { sort = { price: -1 }; } 
       else { sort = { createdAt: -1 }; }
